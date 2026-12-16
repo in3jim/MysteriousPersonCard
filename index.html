@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>尋找神秘人！火鍋派對互動猜猜卡生成器</title>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* 全域字體與溫暖米白背景 */
+        body {
+            font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FDF8F2;
+            color: #4A3B32;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* 溫暖點點背景紋理 */
+        .bg-warm-dots {
+            background-color: #FDF8F2;
+            background-image: radial-gradient(#EADBC8 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+        }
+
+        /* 表單選項按鈕樣式 */
+        .choice-btn {
+            transition: all 0.18s ease;
+            border: 1.5px solid #E5D9CC;
+            background-color: #FFFFFF;
+            color: #6B5A4E;
+        }
+        .choice-btn:active {
+            transform: scale(0.96);
+        }
+        .choice-btn.active-male {
+            background-color: #4E8CC2;
+            border-color: #3D78AC;
+            color: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(78, 140, 194, 0.28);
+        }
+        .choice-btn.active-female {
+            background-color: #E07A7A;
+            border-color: #CC6464;
+            color: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(224, 122, 122, 0.28);
+        }
+
+        /* 客製化捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDF8F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #DFCBB5;
+            border-radius: 999px;
+        }
+
+        /* 吐司提示動畫 */
+        @keyframes toastSlide {
+            0% { transform: translate(-50%, -20px); opacity: 0; }
+            100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: toastSlide 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-warm-dots min-h-screen pb-14">
+
+    <!-- 頂部溫馨提示吐司 (取代 alert) -->
+    <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#4A3B32] text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 max-w-[90vw]">
+        <span id="toastIcon">💡</span>
+        <span id="toastMsg">提示訊息</span>
+    </div>
+
+    <!-- 頁面頂部 Header -->
+    <header class="relative overflow-hidden bg-gradient-to-b from-[#FFF3E2] to-[#FDF8F2] border-b border-[#EFE2D2] pt-6 pb-5 px-4 text-center">
+        <!-- 頂部純 SVG 暖黃小燈泡串 -->
+        <div class="max-w-3xl mx-auto -mt-6 mb-2 pointer-events-none select-none">
+            <svg viewBox="0 0 600 48" class="w-full h-10 sm:h-12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 8 Q150 42 300 14 T600 10" stroke="#8C6D53" stroke-width="2" stroke-linecap="round"/>
+                <g>
+                    <circle cx="65" cy="21" r="7" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="65" cy="21" r="4.5" fill="#FFCB47" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="145" cy="27" r="7.5" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="145" cy="27" r="4.5" fill="#FFD966" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="225" cy="23" r="7" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="225" cy="23" r="4.5" fill="#FFCB47" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="305" cy="15" r="7.5" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="305" cy="15" r="4.5" fill="#FFD966" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="385" cy="11" r="7" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="385" cy="11" r="4.5" fill="#FFCB47" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="465" cy="17" r="7.5" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="465" cy="17" r="4.5" fill="#FFD966" stroke="#A67C52" stroke-width="1"/>
+                    <circle cx="540" cy="15" r="7" fill="#FFE07D" opacity="0.45"/>
+                    <circle cx="540" cy="15" r="4.5" fill="#FFCB47" stroke="#A67C52" stroke-width="1"/>
+                </g>
+            </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 bg-white/90 border border-[#EADBC8] px-3.5 py-1 rounded-full text-xs font-bold text-[#B36A3E] shadow-sm mb-2">
+            <span>🍲</span>
+            <span>包棟民宿 × 火鍋派對限定</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-wide text-[#4A3B32]">
+            尋找神秘人！猜猜我是誰？
+        </h1>
+    </header>
+
+    <!-- 主內容區：桌機左右分欄 / 手機上下排列 -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+        <!-- 左欄：表單填寫區 -->
+        <section class="lg:col-span-7 space-y-5">
+
+            <!-- 頂部工具列：性別切換 + 範例/清空按鈕 -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-[#EFE2D2]">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+                    <span class="text-sm font-bold text-[#4A3B32] flex items-center gap-1.5">
+                        <span>✨</span> 先選擇你的卡片版本
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnFillSample" class="text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full bg-[#FFF3E0] hover:bg-[#FFE4BD] text-[#B8621B] border border-[#F3D19E] transition active:scale-95 flex items-center gap-1">
+                            <span>🎲</span> 填入範例
+                        </button>
+                        <button type="button" id="btnResetForm" class="text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full bg-[#F7F2EC] hover:bg-[#EDE4DA] text-[#7D685A] border border-[#E2D6C8] transition active:scale-95 flex items-center gap-1">
+                            <span>🧹</span> 清空重填
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 性別切換大按鈕 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="btnGenderMale" onclick="setGender('male')" class="py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2">
+                        <span class="text-lg">♂</span>
+                        <span>男生版</span>
+                    </button>
+                    <button type="button" id="btnGenderFemale" onclick="setGender('female')" class="py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2">
+                        <span class="text-lg">♀</span>
+                        <span>女生版</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 區塊 1：基本資料 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-[#EFE2D2] space-y-4">
+                <h2 class="text-base font-black text-[#4A3B32] flex items-center gap-2 pb-2 border-b border-[#F3EAE0]">
+                    <span class="w-6 h-6 rounded-full bg-[#FFE9D2] text-[#C46627] flex items-center justify-center text-xs">1</span>
+                    基本資料
+                </h2>
+
+                <!-- 神秘人暱稱 -->
+                <div>
+                    <label for="inputNickname" class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                        神秘人暱稱 <span class="text-[#E05A47]">*</span>
+                        <span class="text-xs font-normal text-[#9B887A] ml-1">（最多 10 字，不要寫本名喔！）</span>
+                    </label>
+                    <input type="text" id="inputNickname" maxlength="10" placeholder="例如：芋頭終結者"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <!-- 年齡 -->
+                    <div>
+                        <label for="inputAge" class="block text-sm font-bold text-[#5C4B40] mb-1.5">年齡</label>
+                        <div class="relative">
+                            <input type="number" id="inputAge" min="18" max="99" placeholder="28"
+                                class="w-full px-4 py-2.5 pr-10 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#9B887A] font-bold">歲</span>
+                        </div>
+                    </div>
+
+                    <!-- 居住地區 -->
+                    <div>
+                        <label for="inputRegion" class="block text-sm font-bold text-[#5C4B40] mb-1.5">居住地區</label>
+                        <input type="text" id="inputRegion" maxlength="6" placeholder="例如：台中西屯"
+                            class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- 工作領域 -->
+                    <div>
+                        <label for="inputJob" class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                            工作領域 / 職業 <span class="text-xs font-normal text-[#9B887A]">（最多 10 字）</span>
+                        </label>
+                        <input type="text" id="inputJob" maxlength="10" placeholder="例如：軟體工程師、金融業"
+                            class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                    </div>
+
+                    <!-- 僅男生版顯示：身高 -->
+                    <div id="maleHeightField">
+                        <label for="inputHeight" class="block text-sm font-bold text-[#5C4B40] mb-1.5">身高</label>
+                        <div class="relative">
+                            <input type="number" id="inputHeight" min="140" max="220" placeholder="178"
+                                class="w-full px-4 py-2.5 pr-11 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#4E8CC2] text-sm font-medium">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#9B887A] font-bold">cm</span>
+                        </div>
+                    </div>
+
+                    <!-- 僅女生版顯示：頭髮長度 -->
+                    <div id="femaleHairField" class="hidden">
+                        <label class="block text-sm font-bold text-[#5C4B40] mb-1.5">💇‍♀️ 頭髮長度</label>
+                        <div class="grid grid-cols-2 gap-2" data-choice-group="hair">
+                            <button type="button" class="choice-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="長頭髮">長頭髮</button>
+                            <button type="button" class="choice-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="短頭髮">短頭髮</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新增：MBTI 與 星座 -->
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="inputMbti" class="block text-sm font-bold text-[#5C4B40] mb-1.5">🧠 MBTI</label>
+                        <select id="inputMbti"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium text-[#4A3B32]">
+                            <option value="">請選擇 MBTI</option>
+                            <option value="ISTJ">ISTJ</option>
+                            <option value="ISFJ">ISFJ</option>
+                            <option value="INFJ">INFJ</option>
+                            <option value="INTJ">INTJ</option>
+                            <option value="ISTP">ISTP</option>
+                            <option value="ISFP">ISFP</option>
+                            <option value="INFP">INFP</option>
+                            <option value="INTP">INTP</option>
+                            <option value="ESTP">ESTP</option>
+                            <option value="ESFP">ESFP</option>
+                            <option value="ENFP">ENFP</option>
+                            <option value="ENTP">ENTP</option>
+                            <option value="ESTJ">ESTJ</option>
+                            <option value="ESFJ">ESFJ</option>
+                            <option value="ENFJ">ENFJ</option>
+                            <option value="ENTJ">ENTJ</option>
+                            <option value="神秘未知">神秘未知</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="inputZodiac" class="block text-sm font-bold text-[#5C4B40] mb-1.5">✨ 星座</label>
+                        <select id="inputZodiac"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium text-[#4A3B32]">
+                            <option value="">請選擇星座</option>
+                            <option value="牡羊座">牡羊座</option>
+                            <option value="金牛座">金牛座</option>
+                            <option value="雙子座">雙子座</option>
+                            <option value="巨蟹座">巨蟹座</option>
+                            <option value="獅子座">獅子座</option>
+                            <option value="處女座">處女座</option>
+                            <option value="天秤座">天秤座</option>
+                            <option value="天蠍座">天蠍座</option>
+                            <option value="射手座">射手座</option>
+                            <option value="摩羯座">摩羯座</option>
+                            <option value="水瓶座">水瓶座</option>
+                            <option value="雙魚座">雙魚座</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 新增：臉上最大的五官 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#5C4B40] mb-2">👀 臉上最大的五官</label>
+                    <div class="grid grid-cols-4 gap-2" data-choice-group="feature">
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="鼻子">鼻子</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="眼睛">眼睛</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="耳朵">耳朵</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="嘴巴">嘴巴</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 區塊 2：火鍋靈魂檔案 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-[#EFE2D2] space-y-4">
+                <h2 class="text-base font-black text-[#4A3B32] flex items-center gap-2 pb-2 border-b border-[#F3EAE0]">
+                    <span class="w-6 h-6 rounded-full bg-[#FFE4DF] text-[#C84332] flex items-center justify-center text-xs">2</span>
+                    火鍋靈魂檔案 🍲
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- 絕對不能加什麼 -->
+                    <div>
+                        <label for="inputNoHotpot" class="block text-sm font-bold text-[#C84332] mb-1.5">
+                            🚫 絕對不能加什麼？ <span class="text-xs font-normal text-[#B07A74]">（10字內）</span>
+                        </label>
+                        <input type="text" id="inputNoHotpot" maxlength="10" placeholder="例如：芋頭、香菜、南瓜"
+                            class="w-full px-4 py-2.5 rounded-xl bg-[#FFF7F5] border border-[#F2C6BE] focus:outline-none focus:ring-2 focus:ring-[#E05A47] text-sm font-medium">
+                    </div>
+
+                    <!-- 必點 / 最愛食材 -->
+                    <div>
+                        <label for="inputFavFood" class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                            🥢 必點 / 最愛食材 <span class="text-xs font-normal text-[#9B887A]">（10字內）</span>
+                        </label>
+                        <input type="text" id="inputFavFood" maxlength="10" placeholder="例如：雪花牛、老油條、蛋餃"
+                            class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                    </div>
+                </div>
+
+                <!-- 靈魂沾醬 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#5C4B40] mb-2">🥣 靈魂沾醬</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" data-choice-group="sauce">
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="沙茶重口味">沙茶重口味</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="蔥蒜辣椒清爽派">蔥蒜辣椒清爽派</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="芝麻胡麻派">芝麻胡麻派</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="原味不沾醬">原味不沾醬</button>
+                    </div>
+                </div>
+
+                <!-- 煮鍋擔當 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#5C4B40] mb-2">🔥 煮鍋擔當</label>
+                    <div class="grid grid-cols-3 gap-2" data-choice-group="role">
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="控火主廚">控火主廚</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="負責張口吃">負責張口吃</button>
+                        <button type="button" class="choice-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold" data-value="默默撈渣分碗">默默撈渣分碗</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 區塊 3：快問快答 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-[#EFE2D2] space-y-4">
+                <h2 class="text-base font-black text-[#4A3B32] flex items-center gap-2 pb-2 border-b border-[#F3EAE0]">
+                    <span class="w-6 h-6 rounded-full bg-[#E8F4EA] text-[#3B8C52] flex items-center justify-center text-xs">3</span>
+                    快問快答
+                </h2>
+
+                <div class="space-y-3.5">
+                    <!-- 放假充電 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-[#5C4B40]">🔋 放假充電</span>
+                        <div class="grid grid-cols-2 gap-2 sm:w-80" data-choice-group="recharge">
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="出門走走">出門走走</button>
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="在家當馬鈴薯">在家當馬鈴薯</button>
+                        </div>
+                    </div>
+
+                    <!-- 旅遊習慣 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-[#5C4B40]">✈️ 旅遊習慣</span>
+                        <div class="grid grid-cols-2 gap-2 sm:w-80" data-choice-group="travel">
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="早起衝行程">早起衝行程</button>
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="睡到自然醒">睡到自然醒</button>
+                        </div>
+                    </div>
+
+                    <!-- 酒量程度 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-[#5C4B40]">🍺 酒量程度</span>
+                        <div class="grid grid-cols-3 gap-2 sm:w-80" data-choice-group="drink">
+                            <button type="button" class="choice-btn py-2 px-1.5 rounded-xl text-xs font-bold" data-value="千杯不醉">千杯不醉</button>
+                            <button type="button" class="choice-btn py-2 px-1.5 rounded-xl text-xs font-bold" data-value="微醺剛好">微醺剛好</button>
+                            <button type="button" class="choice-btn py-2 px-1.5 rounded-xl text-xs font-bold" data-value="一杯倒(飲料派)">一杯倒(飲料派)</button>
+                        </div>
+                    </div>
+
+                    <!-- 回訊息 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-[#5C4B40]">💬 回訊息</span>
+                        <div class="grid grid-cols-2 gap-2 sm:w-80" data-choice-group="reply">
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="秒讀秒回">秒讀秒回</button>
+                            <button type="button" class="choice-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold" data-value="想到才回">想到才回</button>
+                        </div>
+                    </div>
+
+                    <!-- 動物派別 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-[#5C4B40]">🐾 動物派別</span>
+                        <div class="grid grid-cols-4 gap-1.5 sm:w-80" data-choice-group="animal">
+                            <button type="button" class="choice-btn py-2 px-1 rounded-xl text-xs font-bold" data-value="貓派">貓派</button>
+                            <button type="button" class="choice-btn py-2 px-1 rounded-xl text-xs font-bold" data-value="狗派">狗派</button>
+                            <button type="button" class="choice-btn py-2 px-1 rounded-xl text-xs font-bold" data-value="都愛">都愛</button>
+                            <button type="button" class="choice-btn py-2 px-1 rounded-xl text-xs font-bold" data-value="其他小動物">其他小動物</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 區塊 4：神秘反差萌 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-[#EFE2D2] space-y-4">
+                <h2 class="text-base font-black text-[#4A3B32] flex items-center gap-2 pb-2 border-b border-[#F3EAE0]">
+                    <span class="w-6 h-6 rounded-full bg-[#F3E8FA] text-[#8348A8] flex items-center justify-center text-xs">4</span>
+                    神秘反差萌
+                </h2>
+
+                <!-- 最近沉迷 -->
+                <div>
+                    <label for="inputObsession" class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                        最近沉迷的事 <span class="text-xs font-normal text-[#9B887A]">（最多 10 字）</span>
+                    </label>
+                    <input type="text" id="inputObsession" maxlength="10" placeholder="例如：露營、手沖咖啡、健身"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                </div>
+
+                <!-- 朋友眼中的反差 -->
+                <div>
+                    <label class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                        朋友眼中的反差 <span class="text-xs font-normal text-[#9B887A]">（各限 4 字）</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1">
+                            <input type="text" id="inputContrastBefore" maxlength="4" placeholder="剛認識：高冷"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium text-center">
+                        </div>
+                        <span class="text-[#C2A892] font-black text-lg">→</span>
+                        <div class="flex-1">
+                            <input type="text" id="inputContrastAfter" maxlength="4" placeholder="熟了變：話癆"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 無傷大雅的小怪癖 -->
+                <div>
+                    <label for="inputQuirk" class="block text-sm font-bold text-[#5C4B40] mb-1.5">
+                        無傷大雅的小怪癖 <span class="text-xs font-normal text-[#9B887A]">（最多 10 字）</span>
+                    </label>
+                    <input type="text" id="inputQuirk" maxlength="10" placeholder="例如：吃麵必加醋、超怕蟲"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#FCF9F5] border border-[#E5D9CC] focus:outline-none focus:ring-2 focus:ring-[#D99B66] text-sm font-medium">
+                </div>
+
+                <!-- 僅男生版顯示：自認最加分的技能 -->
+                <div id="maleExclusiveField">
+                    <label for="inputMaleSkill" class="block text-sm font-bold text-[#386C9C] mb-1.5">
+                        ⭐ 自認最加分的技能 <span class="text-xs font-normal text-[#9B887A]">（最多 10 字）</span>
+                    </label>
+                    <input type="text" id="inputMaleSkill" maxlength="10" placeholder="例如：很會開車、懂挑餐廳"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#F3F8FD] border border-[#C5DEF2] focus:outline-none focus:ring-2 focus:ring-[#4E8CC2] text-sm font-medium">
+                </div>
+
+                <!-- 僅女生版顯示：最容易被什麼收買 -->
+                <div id="femaleExclusiveField" class="hidden">
+                    <label for="inputFemaleBribe" class="block text-sm font-bold text-[#BA4E56] mb-1.5">
+                        🎁 最容易被什麼收買 <span class="text-xs font-normal text-[#9B887A]">（最多 10 字）</span>
+                    </label>
+                    <input type="text" id="inputFemaleBribe" maxlength="10" placeholder="例如：手搖飲、甜點、好酒"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#FFF6F5] border border-[#F5C6C9] focus:outline-none focus:ring-2 focus:ring-[#E07A7A] text-sm font-medium">
+                </div>
+            </div>
+        </section>
+
+        <!-- 右欄：即時高解析度 Canvas 預覽與生成按鈕 (桌機 sticky) -->
+        <section class="lg:col-span-5 lg:sticky lg:top-6 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-3 px-1 max-w-[440px]">
+                <span class="text-sm font-black text-[#4A3B32] flex items-center gap-1.5">
+                    <span>👀</span> 即時卡片預覽
+                </span>
+                <span class="text-xs font-medium text-[#8C7768] bg-white px-2.5 py-1 rounded-full border border-[#EAE0D5]">
+                    原生 Canvas 高清直出
+                </span>
+            </div>
+
+            <!-- 即時預覽 Canvas 本體：所見即所得，直接輸出 PNG -->
+            <div class="w-full max-w-[440px] mb-5 flex justify-center">
+                <canvas id="cardCanvas" class="w-full h-auto rounded-[28px] shadow-lg block"></canvas>
+            </div>
+
+            <!-- 生成卡片主按鈕 -->
+            <button type="button" id="btnGenerate" class="w-full max-w-[440px] py-4 px-6 rounded-2xl bg-gradient-to-r from-[#E87A48] to-[#D95B38] hover:from-[#DF6E3C] hover:to-[#CA4F2D] text-white font-black text-base sm:text-lg shadow-lg shadow-[#E87A48]/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <span>✨</span>
+                <span>生成神秘人卡片</span>
+            </button>
+            <p class="text-xs text-[#8C7768] mt-2.5 text-center">
+                點擊後直接匯出高解析度 PNG，手機 / LINE 可長按儲存！
+            </p>
+        </section>
+    </main>
+
+    <!-- 生成結果預覽彈窗 (Modal) -->
+    <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#FDF8F2] rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-[#EADBC8] my-auto">
+            <div class="text-center mb-3">
+                <h3 class="text-lg font-black text-[#4A3B32]">🎉 你的神秘人卡片完成啦！</h3>
+            </div>
+
+            <!-- LINE 內建瀏覽器專屬防呆提示 -->
+            <div class="bg-[#FFF2DF] border border-[#F0CFA0] rounded-2xl p-3 mb-3.5 text-xs sm:text-sm font-bold text-[#9C5214] leading-relaxed text-center">
+                📱 手機 / LINE 請直接<span class="underline decoration-2 text-[#C83E2B]">「長按上方圖片」</span>儲存，再私訊給主辦人！
+            </div>
+
+            <!-- 生成的 PNG 圖片直接顯示於此 -->
+            <div class="bg-white/70 rounded-2xl p-2 border border-[#EAE0D5] flex justify-center mb-4">
+                <img id="generatedImg" src="" alt="神秘人互動猜猜卡" class="w-full max-w-[340px] h-auto rounded-2xl shadow-md">
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btnCloseModal" class="py-3 px-4 rounded-xl bg-white border border-[#DFD2C3] text-[#6B5A4E] font-bold text-sm hover:bg-[#F7F1E9] transition active:scale-95">
+                    返回修改
+                </button>
+                <a id="btnDownloadImg" href="#" download="神秘人卡片.png" class="py-3 px-4 rounded-xl bg-[#4A3B32] hover:bg-[#362A23] text-white font-bold text-sm text-center transition active:scale-95 flex items-center justify-center gap-1.5">
+                    <span>⬇️</span> 直接下載圖片
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 主題配色與狀態管理
+        // ==========================================
+        const THEMES = {
+            male: {
+                bg: '#F3F8FD',
+                accent: '#4E8CC2',
+                accentDark: '#366996',
+                pillBg: '#DCECF9',
+                pillText: '#2E5D87',
+                border: '#9EC3E6',
+                dashedLine: '#B4D2EE',
+                badgeGradTop: '#63A0D6',
+                badgeGradBottom: '#4380B8'
+            },
+            female: {
+                bg: '#FFF6F5',
+                accent: '#E07A7A',
+                accentDark: '#B34D4D',
+                pillBg: '#FDE4E1',
+                pillText: '#A83F3F',
+                border: '#F2B5B0',
+                dashedLine: '#F5C4C0',
+                badgeGradTop: '#EC8F8F',
+                badgeGradBottom: '#D66B6B'
+            }
+        };
+
+        const state = {
+            gender: 'male', // 'male' | 'female'
+            choices: {
+                hair: '',
+                feature: '',
+                sauce: '',
+                role: '',
+                recharge: '',
+                travel: '',
+                drink: '',
+                reply: '',
+                animal: ''
+            }
+        };
+
+        const FONT_FAMILY = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+
+        // 取得 DOM 元素
+        const els = {
+            canvas: document.getElementById('cardCanvas'),
+            btnMale: document.getElementById('btnGenderMale'),
+            btnFemale: document.getElementById('btnGenderFemale'),
+            maleHeightField: document.getElementById('maleHeightField'),
+            femaleHairField: document.getElementById('femaleHairField'),
+            maleExclusiveField: document.getElementById('maleExclusiveField'),
+            femaleExclusiveField: document.getElementById('femaleExclusiveField'),
+
+            // 表單輸入
+            nickname: document.getElementById('inputNickname'),
+            age: document.getElementById('inputAge'),
+            region: document.getElementById('inputRegion'),
+            job: document.getElementById('inputJob'),
+            height: document.getElementById('inputHeight'),
+            mbti: document.getElementById('inputMbti'),
+            zodiac: document.getElementById('inputZodiac'),
+            noHotpot: document.getElementById('inputNoHotpot'),
+            favFood: document.getElementById('inputFavFood'),
+            obsession: document.getElementById('inputObsession'),
+            contrastBefore: document.getElementById('inputContrastBefore'),
+            contrastAfter: document.getElementById('inputContrastAfter'),
+            quirk: document.getElementById('inputQuirk'),
+            maleSkill: document.getElementById('inputMaleSkill'),
+            femaleBribe: document.getElementById('inputFemaleBribe'),
+
+            // 工具與彈窗元素
+            btnFillSample: document.getElementById('btnFillSample'),
+            btnResetForm: document.getElementById('btnResetForm'),
+            btnGenerate: document.getElementById('btnGenerate'),
+            resultModal: document.getElementById('resultModal'),
+            generatedImg: document.getElementById('generatedImg'),
+            btnCloseModal: document.getElementById('btnCloseModal'),
+            btnDownloadImg: document.getElementById('btnDownloadImg'),
+            toastBox: document.getElementById('toastBox'),
+            toastIcon: document.getElementById('toastIcon'),
+            toastMsg: document.getElementById('toastMsg')
+        };
+
+        // ==========================================
+        // 2. 溫馨吐司提示 (取代 alert)
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg, icon = '💡') {
+            els.toastIcon.textContent = icon;
+            els.toastMsg.textContent = msg;
+            els.toastBox.classList.remove('hidden', 'toast-show');
+            void els.toastBox.offsetWidth; // 觸發重繪以重播動畫
+            els.toastBox.classList.add('toast-show');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                els.toastBox.classList.add('hidden');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. 原生 Canvas 2D 繪圖輔助函式
+        // ==========================================
+        function drawRoundRect(ctx, x, y, w, h, r, fillStyle, strokeStyle = null, lineWidth = 1) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+
+            if (fillStyle) {
+                ctx.fillStyle = fillStyle;
+                ctx.fill();
+            }
+            if (strokeStyle) {
+                ctx.strokeStyle = strokeStyle;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+            }
+        }
+
+        function drawDashedLine(ctx, x1, x2, y, color, dash = [6, 5], lineWidth = 1.5) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash(dash);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.moveTo(x1, y);
+            ctx.lineTo(x2, y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawFitText(ctx, text, x, y, maxW, weight, fontSize, minSize, color, align = 'left') {
+            ctx.save();
+            let size = fontSize;
+            ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+            while (ctx.measureText(text).width > maxW && size > minSize) {
+                size -= 0.5;
+                ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
+            }
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y + 0.5);
+            ctx.restore();
+        }
+
+        function layoutPills(ctx, pills, maxW, font, gapX, padX = 12) {
+            ctx.save();
+            ctx.font = font;
+            const rows = [];
+            let currentRow = [];
+            let currentRowW = 0;
+
+            pills.forEach(pill => {
+                const textW = ctx.measureText(pill.text).width;
+                const pillW = Math.min(textW + padX * 2, maxW);
+                const neededW = currentRow.length === 0 ? pillW : currentRowW + gapX + pillW;
+
+                if (neededW > maxW && currentRow.length > 0) {
+                    rows.push({ items: currentRow, width: currentRowW });
+                    currentRow = [{ ...pill, w: pillW }];
+                    currentRowW = pillW;
+                } else {
+                    currentRow.push({ ...pill, w: pillW });
+                    currentRowW = neededW;
+                }
+            });
+
+            if (currentRow.length > 0) {
+                rows.push({ items: currentRow, width: currentRowW });
+            }
+            ctx.restore();
+            return rows;
+        }
+
+        function drawPillRows(ctx, rows, centerX, startY, font, pillH, gapX, gapY) {
+            ctx.save();
+            ctx.font = font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            rows.forEach((row, rowIdx) => {
+                let x = centerX - row.width / 2;
+                const y = startY + rowIdx * (pillH + gapY);
+
+                row.items.forEach(item => {
+                    drawRoundRect(ctx, x, y, item.w, pillH, pillH / 2, item.bg);
+                    ctx.fillStyle = item.color;
+                    ctx.fillText(item.text, x + item.w / 2, y + pillH / 2 + 0.5);
+                    x += item.w + gapX;
+                });
+            });
+            ctx.restore();
+        }
+
+        function drawBulbString(ctx, W) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.quadraticCurveTo(W * 0.25, 34, W * 0.5, 16);
+            ctx.quadraticCurveTo(W * 0.75, 2, W, 18);
+            ctx.strokeStyle = '#9C7D60';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            const bulbs = [
+                { x: W * 0.14, y: 18 },
+                { x: W * 0.30, y: 21 },
+                { x: W * 0.46, y: 17 },
+                { x: W * 0.63, y: 11 },
+                { x: W * 0.80, y: 11 },
+                { x: W * 0.92, y: 15 }
+            ];
+            bulbs.forEach((b, i) => {
+                // 暖黃光暈
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 9, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 224, 125, 0.42)';
+                ctx.fill();
+
+                // 燈泡本體
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = i % 2 === 0 ? '#FFCB47' : '#FFD966';
+                ctx.fill();
+                ctx.strokeStyle = '#A67C52';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 4. 主繪圖函式：繪製高解析度神秘人卡片
+        // ==========================================
+        function renderCard() {
+            const canvas = els.canvas;
+            const ctx = canvas.getContext('2d');
+            const isMale = state.gender === 'male';
+            const theme = THEMES[state.gender];
+
+            const W = 440;
+            const DPR = 2; // 2 倍高解析度 (880px 寬)
+            const cardPadX = 20;
+            const boxW = W - cardPadX * 2;
+            const boxPadX = 16;
+            const innerW = boxW - boxPadX * 2;
+            const pillFont = `700 12.5px ${FONT_FAMILY}`;
+            const pillH = 28;
+            const pillGapX = 8;
+            const pillGapY = 8;
+
+            // 收集目前表單資料
+            const nickname = els.nickname.value.trim() || (isMale ? '芋頭終結者' : '奶茶探險家');
+            const age = els.age.value.trim() || '--';
+            const region = els.region.value.trim() || '未填寫';
+            const height = els.height.value.trim() || '--';
+            const hair = state.choices.hair || '未選擇';
+            const mbti = els.mbti.value || '神秘未知';
+            const zodiac = els.zodiac.value || '未選擇';
+            const feature = state.choices.feature || '未選擇';
+            const job = els.job.value.trim() || '未填寫';
+            const noHotpot = els.noHotpot.value.trim() || '還沒填寫';
+            const favFood = els.favFood.value.trim() || '還沒填寫';
+            const sauce = state.choices.sauce || '未選擇';
+            const role = state.choices.role || '未選擇';
+            const obsession = els.obsession.value.trim() || '還沒填寫';
+            const contrastBefore = els.contrastBefore.value.trim() || '剛認識';
+            const contrastAfter = els.contrastAfter.value.trim() || '熟了變';
+            const quirk = els.quirk.value.trim() || '還沒填寫';
+            const exclusiveVal = isMale
+                ? (els.maleSkill.value.trim() || '還沒填寫')
+                : (els.femaleBribe.value.trim() || '還沒填寫');
+
+            // 準備 Card 1 (基本資料) 膠囊
+            const infoPills = [
+                { text: isMale ? '男生 ♂' : '女生 ♀', bg: theme.pillBg, color: theme.pillText },
+                { text: `🎂 ${age} 歲`, bg: '#F7F2EC', color: '#5C4B40' },
+                { text: `📍 ${region}`, bg: '#F7F2EC', color: '#5C4B40' }
+            ];
+            if (isMale) {
+                infoPills.push({ text: `📏 ${height} cm`, bg: '#F7F2EC', color: '#5C4B40' });
+            } else {
+                infoPills.push({ text: `💇‍♀️ ${hair}`, bg: '#F7F2EC', color: '#5C4B40' });
+            }
+            infoPills.push(
+                { text: `🧠 ${mbti}`, bg: '#F7F2EC', color: '#5C4B40' },
+                { text: `✨ ${zodiac}`, bg: '#F7F2EC', color: '#5C4B40' },
+                { text: `👀 最大五官：${feature}`, bg: '#F7F2EC', color: '#5C4B40' },
+                { text: `💼 ${job}`, bg: '#F7F2EC', color: '#5C4B40' }
+            );
+
+            // 準備 Card 3 (神秘人關鍵標籤) 膠囊
+            const tagPills = [
+                { text: `🔋 ${state.choices.recharge || '未選充電方式'}`, bg: theme.pillBg, color: theme.pillText },
+                { text: `✈️ ${state.choices.travel || '未選旅遊習慣'}`, bg: theme.pillBg, color: theme.pillText },
+                { text: `🍺 ${state.choices.drink || '未選酒量'}`, bg: theme.pillBg, color: theme.pillText },
+                { text: `💬 ${state.choices.reply || '未選回訊速度'}`, bg: theme.pillBg, color: theme.pillText },
+                { text: `🐾 ${state.choices.animal || '未選動物派別'}`, bg: theme.pillBg, color: theme.pillText }
+            ];
+
+            // 預先計算動態列數與整體高度
+            const infoLayout = layoutPills(ctx, infoPills, innerW, pillFont, pillGapX, 12);
+            const tagLayout = layoutPills(ctx, tagPills, innerW, pillFont, pillGapX, 12);
+
+            const badgeY = 66;
+            const badgeH = 48;
+
+            const card1Y = badgeY + badgeH + 16;
+            const card1H = 14 + infoLayout.length * pillH + Math.max(0, infoLayout.length - 1) * pillGapY + 14;
+
+            const card2Y = card1Y + card1H + 14;
+            const card2H = 198;
+
+            const card3Y = card2Y + card2H + 14;
+            const card3H = 50 + tagLayout.length * pillH + Math.max(0, tagLayout.length - 1) * pillGapY + 16;
+
+            const card4Y = card3Y + card3H + 14;
+            const card4H = 210;
+
+            const footerY = card4Y + card4H + 24;
+            const H = footerY + 22;
+
+            // 設定高解析度 Canvas 尺寸
+            canvas.width = W * DPR;
+            canvas.height = H * DPR;
+
+            ctx.save();
+            ctx.scale(DPR, DPR);
+
+            // 1. 卡片底色與圓角外框
+            drawRoundRect(ctx, 0, 0, W, H, 28, theme.bg);
+            drawRoundRect(ctx, 2, 2, W - 4, H - 4, 26, null, theme.border, 3);
+
+            // 2. 頂部暖黃小燈泡串
+            ctx.save();
+            drawRoundRect(ctx, 3, 3, W - 6, H - 6, 25);
+            ctx.clip();
+            drawBulbString(ctx, W);
+            ctx.restore();
+
+            // 3. 頂部副標題
+            drawFitText(ctx, '🍲 火鍋派對 × 尋找神秘人線索卡', W / 2, 46, boxW, '700', 12.5, 10, '#8C7564', 'center');
+
+            // 4. 神秘人暱稱大徽章
+            const badgeText = `${nickname}  ${isMale ? '♂' : '♀'}`;
+            ctx.save();
+            ctx.font = `900 21px ${FONT_FAMILY}`;
+            const measuredBadgeW = ctx.measureText(badgeText).width + 52;
+            const badgeW = Math.min(Math.max(measuredBadgeW, 210), boxW);
+            const badgeX = (W - badgeW) / 2;
+
+            const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX, badgeY + badgeH);
+            badgeGrad.addColorStop(0, theme.badgeGradTop);
+            badgeGrad.addColorStop(1, theme.badgeGradBottom);
+
+            // 徽章微陰影
+            ctx.shadowColor = isMale ? 'rgba(78, 140, 194, 0.25)' : 'rgba(224, 122, 122, 0.25)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 4;
+            drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 24, badgeGrad);
+            ctx.restore();
+
+            drawFitText(
+                ctx,
+                badgeText,
+                W / 2,
+                badgeY + badgeH / 2,
+                badgeW - 28,
+                '900',
+                21,
+                14,
+                '#FFFFFF',
+                'center'
+            );
+
+            // ==========================================
+            // Card 1: 基本資料
+            // ==========================================
+            drawRoundRect(ctx, cardPadX, card1Y, boxW, card1H, 20, '#FFFFFF', theme.border, 1.5);
+            drawPillRows(ctx, infoLayout, W / 2, card1Y + 14, pillFont, pillH, pillGapX, pillGapY);
+
+            // ==========================================
+            // Card 2: 火鍋靈魂檔案
+            // ==========================================
+            drawRoundRect(ctx, cardPadX, card2Y, boxW, card2H, 20, '#FFFFFF', theme.border, 1.5);
+            drawFitText(ctx, '🍲 火鍋靈魂檔案', cardPadX + boxPadX, card2Y + 22, 200, '900', 14, 12, theme.accentDark, 'left');
+            drawFitText(ctx, '邊吃邊破案', W - cardPadX - boxPadX, card2Y + 22, 120, '700', 11.5, 10, theme.accent, 'right');
+            drawDashedLine(ctx, cardPadX + boxPadX, W - cardPadX - boxPadX, card2Y + 38, theme.dashedLine);
+
+            // 絕對不能加紅底警示框
+            const alertX = cardPadX + boxPadX;
+            const alertY = card2Y + 48;
+            const alertH = 38;
+            drawRoundRect(ctx, alertX, alertY, innerW, alertH, 12, '#FFF4F2', '#F5C6BE', 1.2);
+            drawFitText(ctx, '🚫 絕對不能加', alertX + 12, alertY + alertH / 2, 115, '700', 13, 11, '#C84332', 'left');
+            drawFitText(ctx, noHotpot, alertX + innerW - 12, alertY + alertH / 2, innerW - 135, '900', 13.5, 11, '#C84332', 'right');
+
+            // 必點 / 最愛食材
+            const favY = card2Y + 106;
+            drawFitText(ctx, '🥢 必點 / 最愛', cardPadX + boxPadX + 2, favY, 115, '700', 13, 11, '#7D685A', 'left');
+            drawFitText(ctx, favFood, W - cardPadX - boxPadX - 2, favY, innerW - 125, '700', 13.5, 11, '#4A3B32', 'right');
+
+            // 靈魂沾醬 & 煮鍋擔當 雙欄小卡
+            const subGap = 10;
+            const subW = (innerW - subGap) / 2;
+            const subY = card2Y + 124;
+            const subH = 58;
+
+            // 左欄：靈魂沾醬
+            const leftSubX = cardPadX + boxPadX;
+            drawRoundRect(ctx, leftSubX, subY, subW, subH, 12, '#FAF6F0');
+            drawFitText(ctx, '靈魂沾醬', leftSubX + subW / 2, subY + 18, subW - 12, '700', 11, 9.5, '#9B887A', 'center');
+            drawFitText(ctx, sauce, leftSubX + subW / 2, subY + 40, subW - 16, '900', 14, 11, '#4A3B32', 'center');
+
+            // 右欄：煮鍋擔當
+            const rightSubX = leftSubX + subW + subGap;
+            drawRoundRect(ctx, rightSubX, subY, subW, subH, 12, '#FAF6F0');
+            drawFitText(ctx, '煮鍋擔當', rightSubX + subW / 2, subY + 18, subW - 12, '700', 11, 9.5, '#9B887A', 'center');
+            drawFitText(ctx, role, rightSubX + subW / 2, subY + 40, subW - 16, '900', 14, 11, '#4A3B32', 'center');
+
+            // ==========================================
+            // Card 3: 快問快答
+            // ==========================================
+            drawRoundRect(ctx, cardPadX, card3Y, boxW, card3H, 20, '#FFFFFF', theme.border, 1.5);
+            drawFitText(ctx, '⚡ 快問快答', cardPadX + boxPadX, card3Y + 22, 240, '900', 14, 12, theme.accentDark, 'left');
+            drawDashedLine(ctx, cardPadX + boxPadX, W - cardPadX - boxPadX, card3Y + 38, theme.dashedLine);
+            drawPillRows(ctx, tagLayout, W / 2, card3Y + 50, pillFont, pillH, pillGapX, pillGapY);
+
+            // ==========================================
+            // Card 4: 神秘反差萌
+            // ==========================================
+            drawRoundRect(ctx, cardPadX, card4Y, boxW, card4H, 20, '#FFFFFF', theme.border, 1.5);
+            drawFitText(ctx, '🔍 神秘反差萌', cardPadX + boxPadX, card4Y + 22, 240, '900', 14, 12, theme.accentDark, 'left');
+            drawDashedLine(ctx, cardPadX + boxPadX, W - cardPadX - boxPadX, card4Y + 38, theme.dashedLine);
+
+            const rowXLeft = cardPadX + boxPadX + 2;
+            const rowXRight = W - cardPadX - boxPadX - 2;
+
+            // Row 1: 最近沉迷
+            const r1Y = card4Y + 62;
+            drawFitText(ctx, '✨ 最近沉迷', rowXLeft, r1Y, 115, '700', 13, 11, '#7D685A', 'left');
+            drawFitText(ctx, obsession, rowXRight, r1Y, innerW - 125, '700', 13.5, 11, '#4A3B32', 'right');
+
+            // Row 2: 朋友眼中 ([剛認識] → [熟了變])
+            const r2Y = card4Y + 100;
+            drawFitText(ctx, '🎭 朋友眼中', rowXLeft, r2Y, 115, '700', 13, 11, '#7D685A', 'left');
+
+            // 靠右繪製兩個反差膠囊 + 箭頭
+            ctx.save();
+            const cPillH = 26;
+            const cPadX = 10;
+            const arrowText = '→';
+            const arrowGap = 6;
+            let cFontSize = 12.5;
+            ctx.font = `700 ${cFontSize}px ${FONT_FAMILY}`;
+
+            const maxContrastW = innerW - 120;
+            let wBefore = ctx.measureText(contrastBefore).width + cPadX * 2;
+            let wAfter = ctx.measureText(contrastAfter).width + cPadX * 2;
+            let wArrow = ctx.measureText(arrowText).width;
+
+            while (wBefore + wAfter + wArrow + arrowGap * 2 > maxContrastW && cFontSize > 10) {
+                cFontSize -= 0.5;
+                ctx.font = `700 ${cFontSize}px ${FONT_FAMILY}`;
+                wBefore = ctx.measureText(contrastBefore).width + cPadX * 2;
+                wAfter = ctx.measureText(contrastAfter).width + cPadX * 2;
+                wArrow = ctx.measureText(arrowText).width;
+            }
+
+            const afterX = rowXRight - wAfter;
+            const arrowX = afterX - arrowGap - wArrow / 2;
+            const beforeX = afterX - arrowGap * 2 - wArrow - wBefore;
+
+            // 剛認識膠囊
+            drawRoundRect(ctx, beforeX, r2Y - cPillH / 2, wBefore, cPillH, 8, '#F5EFE8');
+            ctx.fillStyle = '#5C4B40';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(contrastBefore, beforeX + wBefore / 2, r2Y + 0.5);
+
+            // 箭頭
+            ctx.fillStyle = '#C2A892';
+            ctx.font = `900 ${cFontSize + 1}px ${FONT_FAMILY}`;
+            ctx.fillText(arrowText, arrowX, r2Y + 0.5);
+
+            // 熟了變膠囊
+            ctx.font = `700 ${cFontSize}px ${FONT_FAMILY}`;
+            drawRoundRect(ctx, afterX, r2Y - cPillH / 2, wAfter, cPillH, 8, theme.pillBg);
+            ctx.fillStyle = theme.pillText;
+            ctx.fillText(contrastAfter, afterX + wAfter / 2, r2Y + 0.5);
+            ctx.restore();
+
+            // Row 3: 小怪癖
+            const r3Y = card4Y + 138;
+            drawFitText(ctx, '🤫 小怪癖', rowXLeft, r3Y, 115, '700', 13, 11, '#7D685A', 'left');
+            drawFitText(ctx, quirk, rowXRight, r3Y, innerW - 125, '700', 13.5, 11, '#4A3B32', 'right');
+
+            // 細微虛線分隔男女專屬題
+            drawDashedLine(ctx, cardPadX + boxPadX, W - cardPadX - boxPadX, card4Y + 160, '#EFE5DA', [4, 4], 1.2);
+
+            // Row 4: 男女專屬最後一題
+            const r4Y = card4Y + 184;
+            const exclusiveLabel = isMale ? '⭐ 加分技能' : '🎁 最容易被收買';
+            drawFitText(ctx, exclusiveLabel, rowXLeft, r4Y, 135, '900', 13, 11, theme.accentDark, 'left');
+            drawFitText(ctx, exclusiveVal, rowXRight, r4Y, innerW - 142, '900', 13.5, 11, '#4A3B32', 'right');
+
+            // ==========================================
+            // Footer
+            // ==========================================
+            drawFitText(ctx, '🏠 猜猜我是現場哪一位？', cardPadX + 4, footerY, 220, '700', 11.5, 10, '#A38E7E', 'left');
+            drawFitText(ctx, 'Hotpot Mystery Party', W - cardPadX - 4, footerY, 180, '700', 11.5, 10, '#A38E7E', 'right');
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 5. 性別切換與表單互動
+        // ==========================================
+        function setGender(gender) {
+            state.gender = gender;
+            const isMale = gender === 'male';
+
+            // 切換按鈕樣式
+            if (isMale) {
+                els.btnMale.className = 'py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2 bg-[#4E8CC2] border-[#3C77AB] text-white shadow-md shadow-[#4E8CC2]/25';
+                els.btnFemale.className = 'py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2 bg-white border-[#E8DDD1] text-[#7D685A] hover:bg-[#FFF6F5]';
+                els.nickname.placeholder = '例如：芋頭終結者';
+            } else {
+                els.btnFemale.className = 'py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2 bg-[#E07A7A] border-[#CA6262] text-white shadow-md shadow-[#E07A7A]/25';
+                els.btnMale.className = 'py-3 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition border-2 bg-white border-[#E8DDD1] text-[#7D685A] hover:bg-[#F3F8FD]';
+                els.nickname.placeholder = '例如：奶茶探險家';
+            }
+            // 切換表單專屬欄位 (女生版顯示頭髮長度、絕不顯示身高或體重)
+            els.maleHeightField.classList.toggle('hidden', !isMale);
+            els.femaleHairField.classList.toggle('hidden', isMale);
+            els.maleExclusiveField.classList.toggle('hidden', !isMale);
+            els.femaleExclusiveField.classList.toggle('hidden', isMale);
+
+            refreshChoiceButtonStyles();
+            renderCard();
+        }
+
+        function initChoiceButtons() {
+            document.querySelectorAll('[data-choice-group]').forEach(group => {
+                const groupName = group.getAttribute('data-choice-group');
+                group.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.choices[groupName] = btn.getAttribute('data-value');
+                        refreshChoiceButtonStyles();
+                        renderCard();
+                    });
+                });
+            });
+        }
+
+        function refreshChoiceButtonStyles() {
+            const activeClass = state.gender === 'male' ? 'active-male' : 'active-female';
+            document.querySelectorAll('[data-choice-group]').forEach(group => {
+                const groupName = group.getAttribute('data-choice-group');
+                const currentVal = state.choices[groupName];
+                group.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.classList.remove('active-male', 'active-female');
+                    if (btn.getAttribute('data-value') === currentVal) {
+                        btn.classList.add(activeClass);
+                    }
+                });
+            });
+        }
+
+        // 綁定所有文字輸入即時重繪 Canvas
+        const textInputs = [
+            els.nickname, els.age, els.region, els.job, els.height,
+            els.noHotpot, els.favFood, els.obsession,
+            els.contrastBefore, els.contrastAfter, els.quirk,
+            els.maleSkill, els.femaleBribe
+        ];
+        textInputs.forEach(input => {
+            input.addEventListener('input', renderCard);
+        });
+        els.mbti.addEventListener('change', renderCard);
+        els.zodiac.addEventListener('change', renderCard);
+
+        // ==========================================
+        // 6. 填入範例 & 清空重填
+        // ==========================================
+        els.btnFillSample.addEventListener('click', () => {
+            if (state.gender === 'male') {
+                els.nickname.value = '芋頭終結者';
+                els.age.value = '29';
+                els.region.value = '台中西屯';
+                els.job.value = '軟體工程師';
+                els.height.value = '178';
+                els.mbti.value = 'ENFP';
+                els.zodiac.value = '射手座';
+                els.noHotpot.value = '芋頭、南瓜';
+                els.favFood.value = '雪花牛、老油條';
+                els.obsession.value = '露營＆手沖咖啡';
+                els.contrastBefore.value = '安靜高冷';
+                els.contrastAfter.value = '幹話王';
+                els.quirk.value = '吃乾麵一定要加醋';
+                els.maleSkill.value = '很會開車找餐廳';
+                state.choices = {
+                    hair: '',
+                    feature: '鼻子',
+                    sauce: '沙茶重口味',
+                    role: '控火主廚',
+                    recharge: '出門走走',
+                    travel: '睡到自然醒',
+                    drink: '微醺剛好',
+                    reply: '秒讀秒回',
+                    animal: '狗派'
+                };
+            } else {
+                els.nickname.value = '奶茶探險家';
+                els.age.value = '27';
+                els.region.value = '台中北屯';
+                els.job.value = '品牌行銷';
+                els.mbti.value = 'ISFJ';
+                els.zodiac.value = '天秤座';
+                els.noHotpot.value = '香菜、青椒';
+                els.favFood.value = '蛋餃、水蓮、蝦滑';
+                els.obsession.value = '看韓劇＆皮拉提斯';
+                els.contrastBefore.value = '慢熟害羞';
+                els.contrastAfter.value = '笑點超低';
+                els.quirk.value = '飲料永遠微糖微冰';
+                els.femaleBribe.value = '草莓甜點＆珍奶';
+                state.choices = {
+                    hair: '長頭髮',
+                    feature: '眼睛',
+                    sauce: '蔥蒜辣椒清爽派',
+                    role: '默默撈渣分碗',
+                    recharge: '在家當馬鈴薯',
+                    travel: '睡到自然醒',
+                    drink: '微醺剛好',
+                    reply: '秒讀秒回',
+                    animal: '貓派'
+                };
+            }
+            refreshChoiceButtonStyles();
+            renderCard();
+            showToast('已填入範例！你可以自由修改任何欄位', '🎲');
+        });
+
+        els.btnResetForm.addEventListener('click', () => {
+            textInputs.forEach(input => input.value = '');
+            els.mbti.value = '';
+            els.zodiac.value = '';
+            Object.keys(state.choices).forEach(k => state.choices[k] = '');
+            refreshChoiceButtonStyles();
+            renderCard();
+            showToast('已清空所有欄位，可以重新填寫囉！', '🧹');
+        });
+
+        // ==========================================
+        // 7. 直接匯出高清 PNG (原生 canvas.toDataURL)
+        // ==========================================
+        els.btnGenerate.addEventListener('click', () => {
+            if (!els.nickname.value.trim()) {
+                showToast('請先幫自己取一個「神秘人暱稱」喔！', '✏️');
+                els.nickname.focus();
+                els.nickname.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            try {
+                renderCard();
+                const dataUrl = els.canvas.toDataURL('image/png');
+                const safeName = els.nickname.value.trim().replace(/[\\/:*?"<>|]/g, '');
+
+                els.generatedImg.src = dataUrl;
+                els.btnDownloadImg.href = dataUrl;
+                els.btnDownloadImg.download = `神秘人卡片_${safeName || '火鍋派對'}.png`;
+
+                els.resultModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } catch (err) {
+                console.error('匯出圖片失敗:', err);
+                showToast('圖片匯出遇到一點小問題，請再試一次！', '⚠️');
+            }
+        });
+
+        function closeModal() {
+            els.resultModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        els.btnCloseModal.addEventListener('click', closeModal);
+        els.resultModal.addEventListener('click', (e) => {
+            if (e.target === els.resultModal) closeModal();
+        });
+
+        // ==========================================
+        // 8. 頁面初始化與字體載入完成重繪
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initChoiceButtons();
+            setGender('male');
+
+            // 等待 Noto Sans TC 字體載入完成後立即重繪，確保字體與寬度量測 100% 精準
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    renderCard();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
